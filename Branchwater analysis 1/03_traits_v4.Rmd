@@ -638,6 +638,24 @@ print(correlation_results)
 #note, GC remains significant even after removing two mags with GC >0.7: R2 = 0.34, adj p = 0.047
 ```
 
+```{r}
+#is the relationship between GC and max distance linear?
+
+#try GAM
+library(mgcv)
+
+cor3.5 <- cor3 %>% dplyr::filter(variable == "GC_Content")
+g  <- gam(value ~ s(max_dist_km, k = 5), data = cor3.5, method = "REML")
+gam.check(g)
+#edf is close to 1, indicating linear
+
+#compare linear and GAM
+lm_model <- lm(value ~ max_dist_km, data = cor3.5)
+AIC(lm_model, g)
+#The two provide very similar fits but GAM slightly overfits the data
+#thus, linear is best
+```
+
 
 
 ```{r}
@@ -661,13 +679,16 @@ fin_plot <- ggarrange(colon_disp, transc_mags,
 fin_plot
 
 
-#ggsave("../Figure 3_branch_trait_vf_dor2.png", fin_plot, width = 250, height = 270, units = "mm",dpi = 300)
-#ggsave("../Figure 3_branch_trait_vf_dor2.svg", fin_plot, width = 250, height = 270, units = "mm",dpi = 300)
+ggsave("../Figure 3_branch_trait_vf_dor3.png", fin_plot, width = 250, height = 270, units = "mm",dpi = 300)
+ggsave("../Figure 3_branch_trait_vf_dor3.svg", fin_plot, width = 250, height = 270, units = "mm",dpi = 300)
 
 #save other plot
 #ggsave("../Figure S3_trait_other.png", other_plot, width = 200, height = 100, units = "mm",dpi = 300)
 #ggsave("../Figure S3_trait_other.svg", other_plot, width = 200, height = 100, units = "mm",dpi = 300)
 
+```
+
+```{r}
 #make table
 table_y <- counts1 %>% select(MAG, dist, num_locations, Site, Domain, Phylum,
                               Class, Order, Family, Genus, Species,

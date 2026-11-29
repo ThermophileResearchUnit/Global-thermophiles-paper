@@ -572,8 +572,7 @@ metab_prop2
 ```{r}
 cors <- counts1 %>%
   dplyr::select(1, 21,34) %>%
-  dplyr::rename(GC_Content = GC....)# %>%
-  #dplyr::filter(max_dist_km > 30000)
+  dplyr::rename(GC_Content = GC....)
 
 cor3 <- cors %>% reshape2::melt(., id.vars = c("MAG", "max_dist_km"))
 cor3$value <- as.numeric(cor3$value)
@@ -634,7 +633,6 @@ correlation_results <- cor3 %>%
   arrange(p_adjusted)
 
 print(correlation_results)
-#note, GC remains significant even after removing four mags with lower distribution: R2 = 0.22, adj p = 0.014
 ```
 
 
@@ -668,9 +666,12 @@ fin_plot <- ggarrange(disp_other_colon, transc_mags,
 
 fin_plot
 
-#ggsave("../Figure S4_branch_trait_meso_vf_dor2.png", fin_plot, width = 250, height = 300, units = "mm",dpi = 300)
-#ggsave("../Figure S4_branch_trait_meso_vf_dor2.svg", fin_plot, width = 250, height = 300, units = "mm",dpi = 300)
+ggsave("../Figure S4_branch_trait_meso_vf_dor3.png", fin_plot, width = 250, height = 300, units = "mm",dpi = 300)
+ggsave("../Figure S4_branch_trait_meso_vf_dor3.svg", fin_plot, width = 250, height = 300, units = "mm",dpi = 300)
 
+```
+
+```{r}
 #make table
 table_x <- counts1 %>% select(MAG, dist, num_locations, Site, Domain, Phylum,
                               Class, Order, Family, Genus, Species,
