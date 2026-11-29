@@ -493,22 +493,46 @@ loc_count <- maps4 %>% group_by(MAG) %>% summarise(n = n()) %>% as.data.frame(.)
 mean(loc_count$n)
 median(loc_count$n)
 ```
+```{r}
+#calculate greatest distance from Erebus to a matching metagenome for each MAG
+
+# Erebus coordinates
+erebus_lat <- -(77 + 31/60 + 7.33/3600)
+erebus_lon <- 167 + 6/60 + 42.27/3600
+
+erebus_pt <- st_sfc(st_point(c(erebus_lon, erebus_lat)), crs = 4326) %>%
+  st_transform(3857)
+
+max_dist <- maps4 %>%
+  filter(!is.na(lat) & !is.na(long)) %>%
+  group_by(MAG) %>%
+  summarise(max_dist_km = {
+    pts <- st_as_sf(cur_data(), coords = c("long", "lat"), crs = 4326)
+    dists <- as.numeric(st_distance(pts)) / 1000
+    max(dists)
+  }) %>%
+  ungroup() %>% as.data.frame(.)
+
+```
+
 
 ```{r}
 #saving data for trait analysis
 countsf <- counts1 %>% select(-row_count) %>%
   left_join(., loc_count, by = "MAG") %>%
   dplyr::rename("num_locations" = "n") %>%
-  mutate(num_locations = replace_na(num_locations, 0))
+  mutate(num_locations = replace_na(num_locations, 0))%>%
+  left_join(., max_dist, by = "MAG")
 
-#saveRDS(countsf, file = "counts1_branch_meso")
+saveRDS(countsf, file = "counts1_branch_meso")
 
 ####
 
 update <- countsf %>%
-  dplyr::select(MAG, dist, num_locations) %>%
-  left_join(., cani_thresholds, by = "MAG")
+  dplyr::select(MAG, dist, max_dist_km) #%>%
+  #left_join(., cani_thresholds, by = "MAG")
 
-#write.csv(update, "update_tables4_meso.csv", row.names = FALSE)
+write.csv(update, "update_tables4_meso.csv", row.names = FALSE)
 
 ```
+
